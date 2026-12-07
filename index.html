@@ -57,8 +57,15 @@
   .dot.o { background:var(--oil); }
 
   .settings { display:flex; flex-wrap:wrap; justify-content:center; gap:8px 16px; margin-top:26px; font-size:13px; color:var(--muted); }
-  .settings label { display:flex; align-items:baseline; gap:4px; }
+  .settings label, .settings .lbl { display:flex; align-items:baseline; gap:4px; }
   .settings input { width:3.2em; font:inherit; font-size:16px; color:var(--ink); background:none; border:0; border-bottom:1px solid var(--glass); text-align:center; outline:none; }
+
+  /* Drag up/down on the jar count */
+  .drag { position:relative; display:inline-flex; align-items:center; gap:2px; padding:6px 8px; margin:-6px -4px; border-radius:10px; touch-action:none; cursor:ns-resize; user-select:none; -webkit-user-select:none; transition:background .2s; }
+  .drag::after { content:'▴\A▾'; white-space:pre; font-size:9px; line-height:9px; color:var(--glass); }
+  .drag.on { background:#efe5d6; }
+  .drag.on input { transform:scale(1.25); }
+  .drag input { width:2.2em; border:0; transition:transform .15s; cursor:ns-resize; }
 </style>
 </head>
 <body>
@@ -97,7 +104,7 @@
   </div>
 
   <div class="settings">
-    <label>jars <input id="count" type="number" inputmode="numeric" min="1"></label>
+    <span class="lbl">jars <span class="drag" id="countDrag"><input id="count" type="number" inputmode="numeric" min="1"></span></span>
     <label>fragrance <input id="fo" type="number" inputmode="decimal">%</label>
     <label>wax density <input id="ratio" type="number" inputmode="decimal" step="0.01">g/ml</label>
   </div>
@@ -128,6 +135,38 @@
     const w = r ? Wax.fmt(r.wax) : '–', o = r ? Wax.fmt(r.oil) : '–';
     $('scented').innerHTML = `<span class="dot w"></span><b>${w}</b> g wax<br><span class="dot o"></span><b>${o}</b> g fragrance`;
   });
+
+  // Jar count: drag up to add jars, down to remove. A tap without dragging focuses the field for typing.
+  (() => {
+    const box = $('countDrag'), input = $('count'), STEP = 16; // px of finger travel per jar
+    let startY = null, startVal = 1, dragged = false;
+    box.addEventListener('pointerdown', e => {
+      if (document.activeElement === input) return; // already typing: leave it alone
+      e.preventDefault();
+      startY = e.clientY; startVal = Math.max(1, parseInt(input.value) || 1); dragged = false;
+      box.setPointerCapture(e.pointerId);
+    });
+    box.addEventListener('pointermove', e => {
+      if (startY === null) return;
+      const dy = startY - e.clientY;
+      if (!dragged && Math.abs(dy) < 6) return;
+      dragged = true; box.classList.add('on');
+      const v = Math.min(99, Math.max(1, startVal + Math.round(dy / STEP)));
+      if (String(v) !== input.value) {
+        input.value = v;
+        input.dispatchEvent(new Event('input'));
+        if (navigator.vibrate) navigator.vibrate(4);
+      }
+    });
+    const end = () => {
+      if (startY === null) return;
+      if (!dragged) { input.focus(); input.select(); }
+      startY = null; box.classList.remove('on');
+    };
+    box.addEventListener('pointerup', end);
+    box.addEventListener('click', e => { if (dragged) { e.preventDefault(); input.blur(); } }, true);
+    box.addEventListener('pointercancel', end);
+  })();
 </script>
 </body>
 </html>
