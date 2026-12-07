@@ -64,34 +64,14 @@
   /* Jar count */
   .jars { margin-top:30px; }
   .jars h3 { font-size:12px; font-weight:400; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:0 0 10px; }
-  .vpick { display:inline-flex; gap:2px; padding:3px; border-radius:99px; background:#efe5d6; font-size:11px; margin-bottom:12px; }
-  .vpick button { font:inherit; border:0; background:none; color:var(--muted); padding:4px 10px; border-radius:99px; cursor:pointer; }
-  .vpick button.on { background:#fffaf2; color:var(--ink); box-shadow:0 1px 2px rgba(0,0,0,.08); }
-  .jv { display:none; }
-  .jars[data-v=wheel] .jv.wheel, .jars[data-v=stepper] .jv.stepper, .jars[data-v=slider] .jv.slider { display:block; }
 
-  /* A: wheel, scroll up/down like a phone picker */
-  .wheel { position:relative; width:120px; height:132px; margin:0 auto; }
-  .wheel::before { content:''; position:absolute; left:0; right:0; top:44px; height:44px; border-radius:12px; background:#fffaf2; box-shadow:0 1px 3px rgba(0,0,0,.06); pointer-events:none; }
-  .wheel-scroll { position:relative; height:100%; overflow-y:scroll; scroll-snap-type:y mandatory; scrollbar-width:none; overscroll-behavior:contain;
-    -webkit-mask-image:linear-gradient(transparent, #000 35%, #000 65%, transparent); mask-image:linear-gradient(transparent, #000 35%, #000 65%, transparent); }
-  .wheel-scroll::-webkit-scrollbar { display:none; }
-  .wheel-scroll div { height:44px; line-height:44px; scroll-snap-align:center; font-size:22px; color:var(--muted); transition:color .15s, font-size .15s; }
-  .wheel-scroll div.pad { scroll-snap-align:none; }
-  .wheel-scroll div.on { color:var(--ink); font-size:26px; font-weight:600; }
-
-  /* B: stepper buttons */
+  /* Stepper buttons */
   .stepper .row { display:flex; justify-content:center; align-items:center; gap:22px; }
   .stepper button { width:48px; height:48px; border-radius:50%; border:1.5px solid var(--glass); background:#fffaf2; color:var(--ink); font:400 26px/1 'Fraunces', serif; cursor:pointer; }
   .stepper button:active { background:#efe5d6; }
   .stepper button:disabled { opacity:.35; }
   .stepper .num { min-width:2ch; font-size:36px; font-weight:600; }
 
-  /* C: slider */
-  .slider .num { font-size:30px; font-weight:600; }
-  .slider .num small { font-size:15px; font-weight:400; color:var(--muted); }
-  .slider input[type=range] { width:100%; max-width:300px; accent-color:var(--oil); height:32px; }
-  .slider .ends { display:flex; justify-content:space-between; max-width:300px; margin:0 auto; font-size:12px; color:var(--muted); }
 </style>
 </head>
 <body>
@@ -105,13 +85,10 @@
   </label>
   <div class="hint">Tare the empty jar, fill with water, read the scale.</div>
 
-  <div class="jars" id="jars" data-v="wheel">
-    <div class="vpick" id="vpick"><button data-v="wheel">Wheel</button><button data-v="stepper">Stepper</button><button data-v="slider">Slider</button></div>
+  <div class="jars">
     <h3>How many jars?</h3>
     <input id="count" type="hidden">
-    <div class="jv wheel"><div class="wheel"><div class="wheel-scroll" id="wheel"></div></div></div>
-    <div class="jv stepper"><div class="row"><button id="minus" aria-label="fewer jars">−</button><span class="num" id="stepNum">1</span><button id="plus" aria-label="more jars">+</button></div></div>
-    <div class="jv slider"><div class="num" id="slideNum">1</div><input type="range" id="range" min="1" max="20" step="1"><div class="ends"><span>1</span><span>20</span></div></div>
+    <div class="stepper"><div class="row"><button id="minus" aria-label="fewer jars">−</button><span class="num" id="stepNum">1</span><button id="plus" aria-label="more jars">+</button></div></div>
   </div>
 
   <div class="stage" id="stage">
@@ -171,46 +148,21 @@
   });
 
 
-  // Jar count: three switchable controls that all drive the hidden #count field.
+
+  // Jar count: − / + buttons drive the hidden #count field.
   (() => {
-    const MAX = 20, ROW = 44, count = $('count'), wheel = $('wheel');
-    wheel.innerHTML = '<div class="pad"></div>' + Array.from({ length: MAX }, (_, i) => `<div>${i + 1}</div>`).join('') + '<div class="pad"></div>';
-    const items = [...wheel.querySelectorAll('div:not(.pad)')];
+    const MAX = 99, count = $('count');
     const get = () => Math.min(MAX, Math.max(1, parseInt(count.value) || 1));
-
-    function show(v, fromWheel) {
-      items.forEach((el, i) => el.classList.toggle('on', i === v - 1));
-      if (!fromWheel) wheel.scrollTop = (v - 1) * ROW;
-      $('stepNum').textContent = v;
-      $('minus').disabled = v <= 1; $('plus').disabled = v >= MAX;
-      $('range').value = v;
-      $('slideNum').innerHTML = `${v} <small>jar${v === 1 ? '' : 's'}</small>`;
-    }
-    function set(v, fromWheel) {
+    function set(v) {
       v = Math.min(MAX, Math.max(1, v));
-      if (v !== get()) {
-        count.value = v;
-        count.dispatchEvent(new Event('input'));
-        if (navigator.vibrate) navigator.vibrate(4);
-      }
-      show(v, fromWheel);
+      if (v !== get()) { count.value = v; count.dispatchEvent(new Event('input')); }
+      $('stepNum').textContent = v;
+      $('minus').disabled = v <= 1;
+      $('plus').disabled = v >= MAX;
     }
-
-    wheel.addEventListener('scroll', () => set(Math.round(wheel.scrollTop / ROW) + 1, true));
-    items.forEach((el, i) => el.addEventListener('click', () => wheel.scrollTo({ top: i * ROW, behavior: 'smooth' })));
     $('minus').addEventListener('click', () => set(get() - 1));
     $('plus').addEventListener('click', () => set(get() + 1));
-    $('range').addEventListener('input', e => set(+e.target.value));
-
-    // Variant picker (only while choosing)
-    const pick = v => {
-      $('jars').dataset.v = v;
-      document.querySelectorAll('#vpick button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-      localStorage.setItem('jars-variant', v);
-      show(get());
-    };
-    document.querySelectorAll('#vpick button').forEach(b => b.addEventListener('click', () => pick(b.dataset.v)));
-    pick(new URLSearchParams(location.search).get('jars') || localStorage.getItem('jars-variant') || 'wheel');
+    set(get());
   })();
 </script>
 </body>

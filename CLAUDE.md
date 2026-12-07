@@ -11,6 +11,7 @@ Single-page calculator: grams of water a container holds → grams of wax, and w
 - Earlier design explorations (plain, jar, recipe, flame) are in the first commit.
 
 ## Settled
+- Jar count (2026-12-07): own row under the water field, "How many jars?" with − / + stepper buttons (tried drag, wheel, slider).
 - Design (2026-12-06): Jar page with Bracket labels (fragrance + wax callouts on the right, "wax only" bracket on the left).
 - Results display (2026-12-06): the two side-by-side cards under the jar ("Wax only" with a big number, "Scented" with colour dots for wax and fragrance). Keep this whatever the rest of the page becomes.
 
