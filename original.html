@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wax Melter</title>
+<style>
+  :root {
+    --bg: #faf6f0;
+    --card: #ffffff;
+    --ink: #2b2520;
+    --muted: #8a7f74;
+    --accent: #c8792f;
+    --line: #ece4d9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    display: flex;
+    justify-content: center;
+    padding: 24px 16px 48px;
+  }
+  main { width: 100%; max-width: 420px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0 0 24px; }
+  label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+  .field { margin-bottom: 18px; }
+  .input-wrap { position: relative; }
+  input[type=number] {
+    width: 100%;
+    font-size: 28px;
+    padding: 14px 56px 14px 16px;
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--ink);
+    -moz-appearance: textfield;
+  }
+  input[type=number]:focus { outline: none; border-color: var(--accent); }
+  input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .unit { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 18px; }
+  .row { display: flex; gap: 12px; }
+  .row .field { flex: 1; }
+  .row input[type=number] { font-size: 20px; padding: 10px 40px 10px 12px; }
+  .row .unit { font-size: 15px; right: 12px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+  }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+  .big { font-size: 40px; font-weight: 700; }
+  .big small { font-size: 18px; font-weight: 500; color: var(--muted); }
+  .lines { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 20px; }
+  .lines .v { font-weight: 700; text-align: right; }
+  .lines .total { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line); padding-top: 6px; margin-top: 4px; }
+  .lines .total.v { font-weight: 500; }
+  .empty { color: var(--muted); font-size: 15px; }
+  .note { color: var(--muted); font-size: 13px; line-height: 1.5; margin-top: 20px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Wax Melter</h1>
+  <p class="sub">Tare the empty container, fill it with water, enter the weight.</p>
+
+  <div class="field">
+    <label for="water">Water the container holds</label>
+    <div class="input-wrap">
+      <input id="water" type="number" inputmode="decimal" min="0" step="any" placeholder="0" autofocus>
+      <span class="unit">g</span>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label for="count">Containers</label>
+      <div class="input-wrap">
+        <input id="count" type="number" inputmode="numeric" min="1" step="1" value="1">
+        <span class="unit">×</span>
+      </div>
+    </div>
+    <div class="field">
+      <label for="fo">Fragrance load</label>
+      <div class="input-wrap">
+        <input id="fo" type="number" inputmode="decimal" min="0" step="any" value="8">
+        <span class="unit">%</span>
+      </div>
+    </div>
+    <div class="field">
+      <label for="ratio">Wax density</label>
+      <div class="input-wrap">
+        <input id="ratio" type="number" inputmode="decimal" min="0" step="0.01" value="0.9">
+        <span class="unit">g/ml</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="results"></div>
+
+  <p class="note">
+    Wax density: grams per ml of your wax. Water is 1 g/ml, so wax = water grams × density. Set to 0.9; change it if your wax differs.<br>
+    With fragrance, the total still fills the container: fragrance is the load % of the wax weight, and the wax is reduced to make room.
+  </p>
+</main>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const fields = ['water', 'count', 'fo', 'ratio'];
+  const KEY = 'wax-melter-settings';
+
+  // Restore saved settings (not the water weight, that changes every time)
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+    if (saved.ratio === "0.86") delete saved.ratio;
+    for (const k of ['count', 'fo', 'ratio']) if (saved[k] != null) $(k).value = saved[k];
+  } catch {}
+
+  const fmt = n => (Math.round(n * 10) / 10).toLocaleString(undefined, { maximumFractionDigits: 1 });
+
+  function render() {
+    const water = parseFloat($('water').value);
+    const count = Math.max(1, parseInt($('count').value) || 1);
+    const fo = parseFloat($('fo').value);
+    const ratio = parseFloat($('ratio').value);
+
+    localStorage.setItem(KEY, JSON.stringify({ count: $('count').value, fo: $('fo').value, ratio: $('ratio').value }));
+
+    const out = $('results');
+    if (!(water > 0)) { out.innerHTML = '<div class="card empty">Enter the water weight to see amounts.</div>'; return; }
+    if (!(ratio > 0)) { out.innerHTML = '<div class="card empty">Wax ratio must be above 0.</div>'; return; }
+
+    const total = water * ratio * count;
+    const each = count > 1 ? ` <small>for ${count} containers</small>` : '';
+
+    let html = `
+      <div class="card">
+        <h2>Wax only</h2>
+        <div class="big">${fmt(total)} <small>g wax</small></div>
+        ${count > 1 ? `<div class="empty">${fmt(total / count)} g per container</div>` : ''}
+      </div>`;
+
+    if (fo > 0) {
+      const wax = total / (1 + fo / 100);
+      const oil = total - wax;
+      html += `
+        <div class="card">
+          <h2>Wax + fragrance (${fmt(fo)}%)${count > 1 ? `, ${count} containers` : ''}</h2>
+          <div class="lines">
+            <span>Wax</span><span class="v">${fmt(wax)} g</span>
+            <span>Fragrance</span><span class="v">${fmt(oil)} g</span>
+            <span class="total">Total</span><span class="total v">${fmt(total)} g</span>
+          </div>
+        </div>`;
+    } else if (isNaN(fo)) {
+      html += '<div class="card empty">Enter a fragrance load to see the wax + fragrance split.</div>';
+    }
+
+    out.innerHTML = html;
+  }
+
+  fields.forEach(f => $(f).addEventListener('input', render));
+  render();
+</script>
+</body>
+</html>
