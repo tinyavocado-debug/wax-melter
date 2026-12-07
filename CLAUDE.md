@@ -6,7 +6,8 @@ Single-page calculator: grams of water a container holds → grams of wax, and w
 - Port: 8775
 - Main URL: http://localhost:8775/
 - Shared math + settings in `calc.js`. `?water=200` prefills the water field.
-- Live: https://tinyavocado-debug.github.io/wax-melter/ (GitHub Pages from `main`, repo tinyavocado-debug/wax-melter). Push to `main` to update.
+- Live: https://tinyavocado-debug.github.io/wax-melter/ (GitHub Pages from `main`, repo tinyavocado-debug/wax-melter). Pushing to `main` updates the live site.
+- **Never push or merge to `main` until Ingrid says so.** Work on a local branch and preview at the local URL (or the LAN URL on her phone).
 - Earlier design explorations (plain, jar, recipe, flame) are in the first commit.
 
 ## Settled
