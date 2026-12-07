@@ -6,10 +6,12 @@ Single-page calculator: grams of water a container holds → grams of wax, and w
 - Port: 8775
 - Main URL: http://localhost:8775/
 - Shared math + settings in `calc.js`. `?water=200` prefills the water field.
-- Design variants under review (2026-12-06): `jar.html`, `recipe.html`, `flame.html`. `original.html` is a copy of the first plain version (`index.html`).
+- Live: https://tinyavocado-debug.github.io/wax-melter/ (GitHub Pages from `main`, repo tinyavocado-debug/wax-melter). Push to `main` to update.
+- Earlier design explorations (plain, jar, recipe, flame) are in the first commit.
 
 ## Settled
-- Results display (2026-12-06): the two side-by-side cards from `jar.html` ("Wax only" with a big number, "Scented" with colour dots for wax and fragrance). Keep this whatever the rest of the page becomes.
+- Design (2026-12-06): Jar page with Bracket labels (fragrance + wax callouts on the right, "wax only" bracket on the left).
+- Results display (2026-12-06): the two side-by-side cards under the jar ("Wax only" with a big number, "Scented" with colour dots for wax and fragrance). Keep this whatever the rest of the page becomes.
 
 ## Names
 - App: Wax Melter

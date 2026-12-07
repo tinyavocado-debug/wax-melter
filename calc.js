@@ -42,16 +42,6 @@
     update();
   }
 
-  // Small bar to hop between design variants.
-  function switcher(current) {
-    const pages = [['jar.html', 'Jar'], ['recipe.html', 'Recipe'], ['flame.html', 'Flame'], ['original.html', 'Original']];
-    const nav = document.createElement('nav');
-    nav.innerHTML = pages.map(([href, name]) =>
-      `<a href="${href}" style="padding:6px 12px;border-radius:99px;text-decoration:none;color:${name === current ? '#fff' : '#555'};background:${name === current ? '#333' : 'transparent'}">${name}</a>`
-    ).join('');
-    nav.style.cssText = 'position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:4px;border-radius:99px;background:rgba(255,255,255,.85);backdrop-filter:blur(8px);box-shadow:0 2px 12px rgba(0,0,0,.15);font:13px -apple-system,sans-serif;z-index:99';
-    document.body.appendChild(nav);
-  }
 
-  window.Wax = { compute, fmt, bind, switcher };
+  window.Wax = { compute, fmt, bind };
 })();
